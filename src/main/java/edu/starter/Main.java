@@ -5,8 +5,32 @@ import java.util.Scanner;
 public final class Main{
     public static void main(String[] args) {
     try (Scanner scanner = new Scanner(System.in)) {
-    Combatant player = new Combatant("Player", 100, 5, 10);
-    Combatant enemyA = new Combatant("Enemy A", 30);
+    Combatant player = null;
+
+while (player == null) {
+    System.out.println("Choose your character:");
+    System.out.println("1. Standard");
+    System.out.println("2. Guardian");
+    System.out.println("3. Striker");
+    System.out.print("Enter choice: ");
+
+    String choice = scanner.nextLine();
+
+    switch (choice) {
+        case "1":
+            player = new Standard("Player", 100);
+            break;
+        case "2":
+            player = new Guardian();
+            break;
+        case "3":
+            player = new Striker();
+            break;
+        default:
+            System.out.println("Invalid choice. Try again.");
+    }
+}
+    Combatant enemyA = new  Standard("Enemy A", 30);
 
     Battle battle = new Battle(player, enemyA, scanner);
     System.out.println("=== Encounter 1 ===");
@@ -17,7 +41,7 @@ public final class Main{
         battle.reward();
         System.out.println("=== Encounter 2 ===");
         player.clearDefense();
-        Combatant enemyB = new Combatant("Enemy B", 45);
+        Combatant enemyB = new Standard("Enemy B", 45);
         Battle battle2 = new Battle(player, enemyB, scanner);
         boolean won2 = battle2.play();
         if (won2) {

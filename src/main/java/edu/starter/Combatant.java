@@ -3,22 +3,33 @@ package edu.starter;
  * Class Invariants:
  * 1. 0 <= hp <= maxHp
  * 2. 0 <= resource <= 10
- * 3. attackDamage is a non-negative integer that never decreases
- * 4. pendingDefense is true only if the combatant has chosen to defend and has not yet taken damage
- * 5. name is a non-null, non-empty string
- * 6. maxHp is a positive integer
+ * 3. attackUpgrade >= 0 and never decreases
+ * 4. getAttackDamage() == baseAttack() + attackUpgrade
+ * 5. pendingDefense is true only if the combatant has chosen to defend and has not yet taken damage
+ * 6. name is a non-null, non-empty string
+ * 7. maxHp is a positive integer
  */
-public class Combatant {
+public abstract class Combatant {
 
         private String name;
         private int hp;
         private int maxHp;
         private int resource;
         private boolean pendingDefense;
-        private int attackDamage;
+        private int attackUpgrade = 0;
+/**
+ * Postcondition:
+ * returns a non-negative base attack value.
+ */
+        protected abstract int baseAttack();
+/**
+ * Postcondition:
+ * returns a non-negative defense value.
+ */
+        protected abstract int defenseAmount();
 
-public Combatant(String name, int maxHp) {
-    this(name, maxHp, 0, 10);
+protected Combatant(String name, int maxHp) {
+    this(name, maxHp, 5);
 }
 
 /**
@@ -26,20 +37,21 @@ public Combatant(String name, int maxHp) {
  * - name != null && !name.isBlank()
  * - maxHp > 0
  * - 0 <= resource <= 10
- * - attackDamage >= 0
  *
  * Postconditions:
+ * - attackUpgrade == 0
  * - hp == maxHp
  * - pendingDefense == false
  * - All fields are initialized.
  */
-public Combatant(String name, int maxHp, int resource, int attackDamage) {
+
+protected Combatant(String name, int maxHp, int resource) {
     this.name = name;
     this.maxHp = maxHp;
     this.hp = maxHp;
     this.resource = resource;
     this.pendingDefense = false;
-    this.attackDamage = attackDamage;
+    this.attackUpgrade = 0;
 }
 
 public String getName() {
@@ -54,8 +66,8 @@ public int getMaxHp() {
     return maxHp;
 }
 
-public int getAttackDamage() {
-    return attackDamage;
+public final int getAttackDamage() {
+    return baseAttack() + attackUpgrade;
 }
 
 public int getResource() {
@@ -72,17 +84,17 @@ public boolean isPendingDefense() {
  *
  * Postconditions:
  * hp = max(0, oldHp - damage) if pendingDefense is false
- * hp = max(0, oldHp - max(0, damage - 5))
+ * hp = max(0, oldHp - max(0, damage - defenseAmount()))
  *      if pendingDefense was true.
-* pendingDefense = false if it was active before the hit.
- * resource and attackDamage remain unchanged.
+ * pendingDefense = false if it was active before the hit.
+ * resource and attackUpgrade remain unchanged.
  *
  * Invariant:
  * 0 <= hp <= maxHp
  */
 public void takeDamage(int damage) {
     if (pendingDefense) {
-        damage = Math.max(0, damage - 5);
+        damage = Math.max(0, damage - defenseAmount());
         pendingDefense = false;
     }
 
@@ -109,7 +121,7 @@ public boolean spendResource(int amount) {
  * - If resource == 10:
  *   resource remains unchanged
  *   returns false.
- * - HP and attackDamage remain unchanged.
+ * - HP and attackUpgrade remain unchanged.
  *
  * Invariant:
  * 0 <= resource <= 10
@@ -132,14 +144,15 @@ public void clearDefense() {
  * amount >= 0
  *
  * Postconditions:
- * attackDamage = oldAttackDamage + amount
+ * attackUpgrade = oldAttackUpgrade + amount
+ * getAttackDamage() == oldAttackDamage + amount
  * hp and resource remain unchanged.
  *
  * Invariant:
- * attackDamage never decreases.
+ * attackUpgrade never decreases.
  */
 public void increaseAttackDamage(int amount) {
-    attackDamage += amount;
+    attackUpgrade += amount;
 }
 
 /**
@@ -148,7 +161,7 @@ public void increaseAttackDamage(int amount) {
  *
  * Postconditions:
  * hp = min(maxHp, oldHp + amount)
- * resource and attackDamage remain unchanged.
+ * resource and attackUpgrade remain unchanged.
  * if hp was already at maxHp, it remains unchanged and the method returns false.
  * 
  * Invariant:
