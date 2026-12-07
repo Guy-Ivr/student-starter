@@ -337,3 +337,46 @@ I chose to express these rules through general contracts rather than relying onl
 1. **Useful suggestion:** AI suggested adding a `rewardClaimed` boolean to prevent multiple rewards from being selected. I implemented it and used it as the condition for the reward-selection loop.
 2. **Rejected suggestion:** AI recommended moving reward management to `Main`, but I chose to keep the `reward()` method in `Battle` because I consider reward selection part of finishing an encounter.
 3. **Verification:** I independently tested that invalid reward input does not change the player's state and that a second reward attempt is rejected. I also verified that Power increases basic Attack damage to 12 while Special remains at 15.
+
+## Week 4 - Inheritance and Testing
+
+### Implementation Changes
+
+- Refactored Combatant into an abstract class.
+- Added three combatant profiles: Standard, Guardian and Striker.
+- Implemented polymorphism through baseAttack() and defenseAmount().
+- Added character selection at the beginning of the game.
+- Preserved player state and rewards across both encounters.
+
+### Character Profiles
+
+| Profile | Max HP | Basic Attack | Defense |
+|---|---|---|---|
+| Standard | 100 | 10 | 5 |
+| Guardian | 130 | 8 | 7 |
+| Striker | 80 | 12 | 5 |
+
+### Testing
+
+- 11 JUnit tests passed successfully.
+- 4 boundary tests.
+- 2 integration tests.
+- Mutation testing successfully detected an incorrect defense value.
+- Metamorphic testing verified the POWER upgrade relation.
+
+### Run the Tests
+
+Using Maven:
+
+```bash
+mvn test
+```
+
+Alternatively, use the JUnit Platform Console Standalone
+JAR as described in the test evidence document.
+
+### Test Documentation
+
+See [TEST_EVIDENCE.md](src/test/TEST_EVIDENCE.md)
+for the oracle table, equivalence partitions, boundary tests,
+mutation results, metamorphic testing and AI reflection.
